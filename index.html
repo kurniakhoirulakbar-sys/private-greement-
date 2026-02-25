@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Agreement</title>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #12121a);
+    color: #f1f1f1;
+    margin: 0;
+    padding: 20px;
+}
+.container { max-width: 500px; margin: auto; }
+.logo {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 2px;
+    opacity: 0.6;
+}
+h1 { text-align: center; font-weight: 300; }
+.card {
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    margin-top: 20px;
+    display: none;
+    animation: fade 0.4s ease-in-out;
+}
+.active { display: block; }
+label { margin-top: 15px; display: block; font-size: 14px; opacity: 0.8; }
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 10px;
+    border: none;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 12px;
+    border: none;
+    background: #6c5ce7;
+    color: white;
+    font-size: 15px;
+}
+.progress {
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 5px;
+    margin-top: 15px;
+}
+.progress-bar {
+    height: 5px;
+    width: 0%;
+    background: #6c5ce7;
+    border-radius: 5px;
+    transition: 0.4s;
+}
+canvas {
+    background: white;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+.date { font-size: 12px; opacity: 0.6; }
+@keyframes fade {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="logo">PRIVATE AGREEMENT</div>
+<h1>Kesepakatan Kita ✨</h1>
+
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+
+<!-- IDENTITAS -->
+<div class="card active" id="namaPage">
+<h2>HERE WE ARE</h2>
+<labelK>Kurnia Khoirul Akbar</labelK></label>
+<input type="text" id="nama1">
+<label>Elsa Romadhoni</label>
+<input type="text" id="nama2">
+<button onclick="next('s1',25)">Mulai</button>
+</div>
+
+<!-- SESI 1 (40) -->
+<div class="card" id="s1">
+<h2>Sesi 1 – Komitmen (40%)</h2>
+<label>Siap menjaga komunikasi (1-5)</label>
+<select id="s1q1">
+<option value="1">1</option><option value="2">2</option>
+<option value="3">3</option><option value="4">4</option>
+<option value="5">5</option>
+</select>
+
+<label>Menghargai pasangan (1-5)</label>
+<select id="s1q2">
+<option value="1">1</option><option value="2">2</option>
+<option value="3">3</option><option value="4">4</option>
+<option value="5">5</option>
+</select>
+
+<button onclick="next('s2',50)">Lanjut</button>
+</div>
+
+<!-- SESI 2 (30) -->
+<div class="card" id="s2">
+<h2>Sesi 2 – Kesediaan (30%)</h2>
+<label>Bersedia jujur?</label>
+<select id="s2q1">
+<option value="0">Tidak</option>
+<option value="15">Bersedia</option>
+</select>
+
+<label>Bersedia menyelesaikan masalah?</label>
+<select id="s2q2">
+<option value="0">Tidak</option>
+<option value="15">Bersedia</option>
+</select>
+
+<button onclick="next('s3',75)">Lanjut</button>
+</div>
+
+<!-- SESI 3 (30) -->
+<div class="card" id="s3">
+<h2>Sesi 3 – Opini (30%)</h2>
+<label>Melihat hubungan ini jangka panjang?</label>
+<select id="s3q1">
+<option value="0">Tidak</option>
+<option value="30">Ya</option>
+</select>
+
+<button onclick="hitung()">Lihat Hasil</button>
+</div>
+
+<!-- HASIL -->
+<div class="card" id="hasil">
+<div id="hasilContent">
+<h2>Hasil Kesepakatan 💫</h2>
+<p id="namaDisplay"></p>
+<p id="skorDisplay"></p>
+<p id="statusDisplay"></p>
+<p class="date" id="tanggal"></p>
+
+<h3>Tanda Tangan Digital</h3>
+<canvas id="signature" width="400" height="150"></canvas>
+<button onclick="clearSignature()">Hapus TTD</button>
+</div>
+
+<button onclick="downloadImage()">Download Hasil</button>
+</div>
+
+</div>
+
+<script>
+const nomorWA = "628XXXXXXXXXX"; // GANTI NOMOR PASANGAN
+
+function next(id, progress) {
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.getElementById("bar").style.width = progress + "%";
+}
+
+function hitung() {
+    let s1 = (parseInt(s1q1.value) + parseInt(s1q2.value)) * 4;
+    let s2 = parseInt(s2q1.value) + parseInt(s2q2.value);
+    let s3 = parseInt(s3q1.value);
+    let total = s1 + s2 + s3;
+
+    let kategori = total >= 80 ? "Komitmen Kuat 💜" :
+                   total >= 60 ? "Cukup Baik 🤍" :
+                   "Perlu Diperbaiki ✨";
+
+    namaDisplay.innerHTML = "<b>" + nama1.value + "</b> & <b>" + nama2.value + "</b>";
+    skorDisplay.innerHTML = "Skor: <b>" + total + "%</b>";
+    statusDisplay.innerHTML = "Status: " + kategori;
+    tanggal.innerHTML = "Disepakati pada: " + new Date().toLocaleDateString();
+
+    next('hasil',100);
+
+    if (total >= 80) {
+        confetti({ particleCount:150, spread:70, origin:{y:0.6}});
+    }
+
+    if (total > 70) {
+        let pesan = `Hai ${nama2.value} 💜
+Hasil Kesepakatan Kita:
+
+${nama1.value} & ${nama2.value}
+Skor: ${total}%
+Status: ${kategori}
+
+Aku serius sama kamu ✨`;
+
+        let url = "https://wa.me/" + nomorWA + "?text=" + encodeURIComponent(pesan);
+
+        setTimeout(()=>{ window.open(url,"_blank"); },2000);
+    }
+}
+
+/* SIGNATURE */
+const canvas = document.getElementById("signature");
+const ctx = canvas.getContext("2d");
+let drawing=false;
+
+canvas.addEventListener("mousedown",()=>drawing=true);
+canvas.addEventListener("mouseup",()=>drawing=false);
+canvas.addEventListener("mousemove",draw);
+
+canvas.addEventListener("touchstart",()=>drawing=true);
+canvas.addEventListener("touchend",()=>drawing=false);
+canvas.addEventListener("touchmove",drawTouch);
+
+function draw(e){
+if(!drawing)return;
+ctx.lineWidth=2;
+ctx.lineCap="round";
+ctx.strokeStyle="black";
+ctx.lineTo(e.offsetX,e.offsetY);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(e.offsetX,e.offsetY);
+}
+
+function drawTouch(e){
+e.preventDefault();
+if(!drawing)return;
+let rect=canvas.getBoundingClientRect();
+let x=e.touches[0].clientX-rect.left;
+let y=e.touches[0].clientY-rect.top;
+ctx.lineWidth=2;
+ctx.lineCap="round";
+ctx.strokeStyle="black";
+ctx.lineTo(x,y);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(x,y);
+}
+
+function clearSignature(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function downloadImage(){
+html2canvas(document.getElementById("hasilContent")).then(canvas=>{
+let link=document.createElement("a");
+link.download="private_agreement.png";
+link.href=canvas.toDataURL();
+link.click();
+});
+}
+</script>
+
+</body>
+  </html>
